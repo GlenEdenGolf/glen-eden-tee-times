@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glen Eden Golf Club - Tee Time Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #4a7c59 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #3d6b42 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="golf" patternUnits="userSpaceOnUse" width="20" height="20"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23golf)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 30px;
+            justify-content: center;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(45, 90, 39, 0.3);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.4);
+        }
+
+        .current-date {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #2d5a27;
+            min-width: 250px;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .booking-section {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .booking-form {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .form-title {
+            color: #2d5a27;
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d5a27;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2d5a27;
+            box-shadow: 0 0 0 4px rgba(45, 90, 39, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+        }
+
+        .book-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(45, 90, 39, 0.4);
+        }
+
+        .book-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .schedule-grid {
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .schedule-header {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 2px;
+            background: #e9ecef;
+            padding: 2px;
+        }
+
+        .time-slot {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 1.1em;
+            border-radius: 8px;
+            margin: 1px;
+        }
+
+        .time-slot:hover {
+            background: #f8f9fa;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .time-slot.booked {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+            cursor: not-allowed;
+        }
+
+        .time-slot.booked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .time-slot.available {
+            background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+            color: #2d5a27;
+        }
+
+        .time-slot.selected {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.4);
+        }
+
+        .bookings-table {
+            margin-top: 40px;
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+
+        .bookings-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .booking-item {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr 1.5fr auto;
+            gap: 20px;
+            padding: 20px;
+            border-bottom: 1px solid #e9ecef;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .booking-item:hover {
+            background: #f8f9fa;
+        }
+
+        .booking-item:last-child {
+            border-bottom: none;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .export-section {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .no-bookings {
+            padding: 40px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .booking-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .time-slots {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 2.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>🏌️ Glen Eden Golf Club</h1>
+                <p>Premier Tee Time Booking System</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="date-selector">
+                <button class="nav-btn" onclick="changeDate(-1)">← Previous Day</button>
+                <div class="current-date" id="currentDate"></div>
+                <button class="nav-btn" onclick="changeDate(1)">Next Day →</button>
+            </div>
+
+            <div class="booking-section">
+                <div class="booking-form">
+                    <h3 class="form-title">Reserve Your Tee Time</h3>
+                    <div class="form-group">
+                        <label for="playerName">👤 Primary Player Name</label>
+                        <input type="text" id="playerName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="playerCount">⛳ Group Size</label>
+                        <select id="playerCount">
+                            <option value="1">1 Player (Single)</option>
+                            <option value="2">2 Players</option>
+                            <option value="3">3 Players</option>
+                            <option value="4">4 Players (Foursome)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">📱 Phone Number</label>
+                        <input type="tel" id="phone" placeholder="(555) 123-4567" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">📧 Email Address</label>
+                        <input type="email" id="email" placeholder="your.email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">📝 Special Notes (Optional)</label>
+                        <input type="text" id="notes" placeholder="Cart rental, special requests, etc.">
+                    </div>
+                    <button class="book-btn" onclick="bookTeeTime()" id="bookButton">
+                        🏌️ Book Selected Time
+                    </button>
+                </div>
+
+                <div class="schedule-grid">
+                    <div class="schedule-header">
+                        Available Tee Times
+                    </div>
+                    <div class="time-slots" id="timeSlots">
+                        <!-- Time slots will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="bookings-table">
+                <div class="table-header">
+                    <span id="bookingsDate">Today's Reservations</span>
+                </div>
+                <div class="bookings-list" id="bookingsList">
+                    <!-- Bookings will be displayed here -->
+                </div>
+            </div>
+
+            <div class="export-section">
+                <h3 style="color: #2d5a27; margin-bottom: 15px;">📊 Export Data</h3>
+                <button class="export-btn" onclick="exportToCSV()">📄 Download CSV</button>
+                <button class="export-btn" onclick="copyToClipboard()">📋 Copy for Google Sheets</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let selectedTimeSlot = null;
+        let bookings = {};
+
+        // Load saved bookings from localStorage
+        function loadSavedBookings() {
+            const saved = localStorage.getItem('glenEdenBookings');
+            if (saved) {
+                bookings = JSON.parse(saved);
+            }
+        }
+
+        // Save bookings to localStorage
+        function saveBookings() {
+            localStorage.setItem('glenEdenBookings', JSON.stringify(bookings));
+        }
+
+        // Generate time slots from 6:00 AM to 6:00 PM every 30 minutes
+        function generateTimeSlots() {
+            const slots = [];
+            for (let hour = 6; hour <= 18; hour++) {
+                for (let minute = 0; minute < 60; minute += 30) {
+                    if (hour === 18 && minute > 0) break; // Stop at 6:00 PM
+                    const time24 = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                    const hour12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const time12 = `${hour12}:${minute.toString().padStart(2, '0')} ${ampm}`;
+                    slots.push({ time24, time12 });
+                }
+            }
+            return slots;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function getDateKey(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function updateDisplay() {
+            const formattedDate = formatDate(currentDate);
+            document.getElementById('currentDate').textContent = formattedDate;
+            document.getElementById('bookingsDate').textContent = `${formattedDate} Reservations`;
+            updateTimeSlots();
+            updateBookingsList();
+        }
+
+        function updateTimeSlots() {
+            const slotsContainer = document.getElementById('timeSlots');
+            const slots = generateTimeSlots();
+            const dateKey = getDateKey(currentDate);
+            
+            slotsContainer.innerHTML = '';
+            
+            slots.forEach(slot => {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = 'time-slot';
+                slotDiv.textContent = slot.time12;
+                slotDiv.dataset.time = slot.time24;
+                
+                // Check if this slot is booked
+                const isBooked = bookings[dateKey] && bookings[dateKey][slot.time24];
+                
+                if (isBooked) {
+                    slotDiv.classList.add('booked');
+                    slotDiv.innerHTML = `${slot.time12}<br><small style="font-weight: normal;">Reserved</small>`;
+                } else {
+                    slotDiv.classList.add('available');
+                    slotDiv.onclick = () => selectTimeSlot(slotDiv, slot.time24);
+                }
+                
+                slotsContainer.appendChild(slotDiv);
+            });
+        }
+
+        function selectTimeSlot(element, time) {
+            // Remove previous selection
+            document.querySelectorAll('.time-slot.selected').forEach(slot => {
+                slot.classList.remove('selected');
+                slot.classList.add('available');
+            });
+            
+            // Select new slot
+            element.classList.remove('available');
+            element.classList.add('selected');
+            selectedTimeSlot = time;
+            
+            // Update button text
+            const slots = generateTimeSlots();
+            const selectedSlot = slots.find(s => s.time24 === time);
+            document.getElementById('bookButton').innerHTML = `🏌️ Book ${selectedSlot.time12}`;
+        }
+
+        function bookTeeTime() {
+            const playerName = document.getElementById('playerName').value.trim();
+            const playerCount = document.getElementById('playerCount').value;
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+            
+            if (!playerName || !phone || !selectedTimeSlot) {
+                alert('Please fill in your name, phone number, and select a tee time.');
+                return;
+            }
+            
+            const dateKey = getDateKey(currentDate);
+            
+            if (!bookings[dateKey]) {
+                bookings[dateKey] = {};
+            }
+            
+            bookings[dateKey][selectedTimeSlot] = {
+                playerName,
+                playerCount,
+                phone,
+                email,
+                notes,
+                bookingTime: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            saveBookings();
+            
+            // Clear form
+            document.getElementById('playerName').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('playerCount').value = '1';
+            selectedTimeSlot = null;
+            document.getElementById('bookButton').innerHTML = '🏌️ Book Selected Time';
+            
+            updateDisplay();
+            
+            // Show success message
+            const slots = generateTimeSlots();
+            const bookedSlot = slots.find(s => s.time24 === Object.keys(bookings[dateKey]).slice(-1)[0]);
+            alert(`✅ Tee time reserved at Glen Eden Golf Club!\n\n📅 ${formatDate(currentDate)}\n⏰ ${bookedSlot.time12}\n👤 ${playerName}\n⛳ ${playerCount} player(s)`);
+        }
+
+        function updateBookingsList() {
+            const bookingsList = document.getElementById('bookingsList');
+            const dateKey = getDateKey(currentDate);
+            const dayBookings = bookings[dateKey] || {};
+            
+            if (Object.keys(dayBookings).length === 0) {
+                bookingsList.innerHTML = '<div class="no-bookings">No reservations for this date</div>';
+                return;
+            }
+            
+            const sortedTimes = Object.keys(dayBookings).sort();
+            
+            bookingsList.innerHTML = sortedTimes.map(time => {
+                const booking = dayBookings[time];
+                const hour = parseInt(time.split(':')[0]);
+                const minute = time.split(':')[1];
+                const hour12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                const ampm = hour >= 12 ? 'PM' : 'AM';
+                const time12 = `${hour12}:${minute} ${ampm}`;
+                
+                return `
+                    <div class="booking-item">
+                        <div><strong style="color: #2d5a27;">${time12}</strong></div>
+                        <div><strong>${booking.playerName}</strong><br><small style="color: #666;">${booking.notes || ''}</small></div>
+                        <div style="text-align: center;"><span style="background: #e8f5e8; padding: 4px 8px; border-radius: 5px; color: #2d5a27; font-weight: 600;">${booking.playerCount} player(s)</span></div>
+                        <div>${booking.phone}<br><small style="color: #666;">${booking.email || ''}</small></div>
+                        <div><button class="delete-btn" onclick="cancelBooking('${time}')">❌ Cancel</button></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function cancelBooking(time) {
+            const slots = generateTimeSlots();
+            const timeSlot = slots.find(s => s.time24 === time);
+            const booking = bookings[getDateKey(currentDate)][time];
+            
+            if (confirm(`Cancel this reservation?\n\n⏰ ${timeSlot.time12}\n👤 ${booking.playerName}\n⛳ ${booking.playerCount} player(s)`)) {
+                const dateKey = getDateKey(currentDate);
+                delete bookings[dateKey][time];
+                saveBookings();
+                updateDisplay();
+                alert('✅ Reservation cancelled successfully!');
+            }
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            selectedTimeSlot = null;
+            document.getElementById('bookButton').innerHTML = '🏌️ Book Selected Time';
+            updateDisplay();
+        }
+
+        function exportToCSV() {
+            let csv = 'Date,Time,Player Name,Group Size,Phone,Email,Notes,Booking Time\n';
+            
+            for (const dateKey in bookings) {
+                const date = new Date(dateKey);
+                const formattedDate = date.toLocaleDateString('en-US');
+                
+                for (const time in bookings[dateKey]) {
+                    const booking = bookings[dateKey][time];
+                    const hour = parseInt(time.split(':')[0]);
+                    const minute = time.split(':')[1];
+                    const hour12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const time12 = `${hour12}:${minute} ${ampm}`;
+                    
+                    csv += `"${formattedDate}","${time12}","${booking.playerName}","${booking.playerCount}","${booking.phone}","${booking.email || ''}","${booking.notes || ''}","${new Date(booking.bookingTime).toLocaleString()}"\n`;
+                }
+            }
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Glen_Eden_Golf_Club_Bookings_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        function copyToClipboard() {
+            let text = 'Date\tTime\tPlayer Name\tGroup Size\tPhone\tEmail\tNotes\tBooking Time\n';
+            
+            for (const dateKey in bookings) {
+                const date = new Date(dateKey);
+                const formattedDate = date.toLocaleDateString('en-US');
+                
+                for (const time in bookings[dateKey]) {
+                    const booking = bookings[dateKey][time];
+                    const hour = parseInt(time.split(':')[0]);
+                    const minute = time.split(':')[1];
+                    const hour12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+                    const ampm = hour >= 12 ? 'PM' : 'AM';
+                    const time12 = `${hour12}:${minute} ${ampm}`;
+                    
+                    text += `${formattedDate}\t${time12}\t${booking.playerName}\t${booking.playerCount}\t${booking.phone}\t${booking.email || ''}\t${booking.notes || ''}\t${new Date(booking.bookingTime).toLocaleString()}\n`;
+                }
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('📋 Glen Eden Golf Club booking data copied!\n\nYou can now paste this directly into Google Sheets.');
+            }).catch(() => {
+                alert('❌ Failed to copy to clipboard. Please try the CSV download instead.');
+            });
+        }
+
+        // Initialize the app
+        function initApp() {
+            loadSavedBookings();
+            updateDisplay();
+            
+            // Set minimum date to today
+            const today = new Date();
+            if (currentDate < today.setHours(0,0,0,0)) {
+                currentDate = new Date();
+                updateDisplay();
+            }
+        }
+
+        // Start the app
+        initApp();
+    </script>
+</body>
+</html>
