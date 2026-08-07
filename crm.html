@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Glen Eden Golf Club - Simple CRM</title>
+    <title>Brad's CRM</title>
     <style>
         * {
             margin: 0;
@@ -13,7 +13,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #4a7c59 100%);
+            background: linear-gradient(135deg, #101c2c 0%, #1c3352 50%, #2c4a70 100%);
             min-height: 100vh;
             padding: 20px;
         }
@@ -28,7 +28,7 @@
         }
 
         .header {
-            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #3d6b42 100%);
+            background: linear-gradient(135deg, #101c2c 0%, #1c3352 50%, #2c4a70 100%);
             color: white;
             padding: 35px 40px;
             text-align: center;
@@ -44,6 +44,22 @@
         .header p {
             opacity: 0.95;
             font-weight: 300;
+        }
+
+        .setup-banner {
+            display: none;
+            background: #fff3cd;
+            color: #664d03;
+            padding: 18px 30px;
+            border-bottom: 2px solid #ffe69c;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .setup-banner code {
+            background: rgba(0,0,0,0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
         .main-content {
@@ -68,7 +84,7 @@
         }
 
         .form-title {
-            color: #2d5a27;
+            color: #1c3352;
             font-size: 1.4em;
             font-weight: 700;
             margin-bottom: 20px;
@@ -83,7 +99,7 @@
             display: block;
             margin-bottom: 6px;
             font-weight: 600;
-            color: #2d5a27;
+            color: #1c3352;
             font-size: 1em;
         }
 
@@ -100,8 +116,8 @@
 
         input:focus, textarea:focus {
             outline: none;
-            border-color: #2d5a27;
-            box-shadow: 0 0 0 4px rgba(45, 90, 39, 0.15);
+            border-color: #2c4a70;
+            box-shadow: 0 0 0 4px rgba(44, 74, 112, 0.15);
         }
 
         textarea#notes {
@@ -125,15 +141,15 @@
         }
 
         .save-btn {
-            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            background: linear-gradient(135deg, #1c3352 0%, #2c4a70 100%);
             color: white;
             flex: 2;
-            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+            box-shadow: 0 6px 20px rgba(28, 51, 82, 0.3);
         }
 
         .save-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(45, 90, 39, 0.4);
+            box-shadow: 0 10px 25px rgba(28, 51, 82, 0.4);
         }
 
         .save-btn:disabled {
@@ -163,7 +179,7 @@
         }
 
         .panel-header {
-            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            background: linear-gradient(135deg, #1c3352 0%, #2c4a70 100%);
             color: white;
             padding: 20px;
             font-weight: 700;
@@ -213,7 +229,7 @@
         .contact-name {
             font-size: 1.15em;
             font-weight: 700;
-            color: #1e4620;
+            color: #101c2c;
         }
 
         .contact-detail-row {
@@ -237,7 +253,7 @@
             background: #f8f9fa;
             padding: 10px 12px;
             border-radius: 8px;
-            border-left: 3px solid #4a7c59;
+            border-left: 3px solid #2c4a70;
             white-space: pre-wrap;
             max-height: 60px;
             overflow: hidden;
@@ -292,8 +308,15 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📇 Glen Eden Golf Club - CRM</h1>
+            <h1>💼 Brad's CRM</h1>
             <p>Contacts, phone numbers &amp; notes</p>
+        </div>
+
+        <div class="setup-banner" id="setupBanner">
+            <strong>⚠️ Setup needed:</strong> This CRM needs its own Firebase project before it can save contacts.
+            Create a free project at <code>console.firebase.google.com</code>, enable <strong>Firestore Database</strong>,
+            then copy your web app config into the <code>firebaseConfig</code> object near the bottom of this file
+            (replacing the placeholder values). Until then, saving/loading is disabled.
         </div>
 
         <div class="main-content">
@@ -340,21 +363,34 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
     <script>
-        // Firebase Configuration (same project as the tee time booking app)
+        // ⚠️ REPLACE WITH YOUR OWN FIREBASE PROJECT'S CONFIG ⚠️
+        // Create a free project at https://console.firebase.google.com,
+        // enable Firestore Database, then Project Settings > General >
+        // "Your apps" > Web app to get these values.
         const firebaseConfig = {
-            apiKey: "AIzaSyCOdoy4uOfA0W-JDCLcykr4ylw3evEA04o",
-            authDomain: "glen-eden-golf-club-tee-times.firebaseapp.com",
-            projectId: "glen-eden-golf-club-tee-times",
-            storageBucket: "glen-eden-golf-club-tee-times.appspot.com",
-            messagingSenderId: "1067793983164",
-            appId: "1:1067793983164:web:34cdb5b860c3e8b47512b9"
+            apiKey: "REPLACE_ME",
+            authDomain: "REPLACE_ME.firebaseapp.com",
+            projectId: "REPLACE_ME",
+            storageBucket: "REPLACE_ME.appspot.com",
+            messagingSenderId: "REPLACE_ME",
+            appId: "REPLACE_ME"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.firestore();
+        const isConfigured = firebaseConfig.apiKey !== "REPLACE_ME";
 
         let contacts = [];
         let editingId = null;
+        let db = null;
+
+        if (isConfigured) {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        } else {
+            document.getElementById('setupBanner').style.display = 'block';
+            document.getElementById('saveButton').disabled = true;
+            document.getElementById('contactsList').innerHTML =
+                '<div class="no-contacts">Connect a Firebase project (see banner above) to start adding contacts.</div>';
+        }
 
         function escapeHtml(str) {
             const div = document.createElement('div');
@@ -363,6 +399,7 @@
         }
 
         async function loadContacts() {
+            if (!db) return;
             try {
                 const snapshot = await db.collection('contacts').orderBy('name').get();
                 contacts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -375,6 +412,7 @@
         }
 
         function renderContacts() {
+            if (!db) return;
             const listEl = document.getElementById('contactsList');
             const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
@@ -435,6 +473,7 @@
         }
 
         async function saveContact() {
+            if (!db) return;
             const name = document.getElementById('contactName').value.trim();
             const email = document.getElementById('contactEmail').value.trim();
             const phone = document.getElementById('contactPhone').value.trim();
@@ -471,6 +510,7 @@
         }
 
         async function deleteContact(id) {
+            if (!db) return;
             const contact = contacts.find(c => c.id === id);
             if (!contact) return;
 
@@ -486,12 +526,14 @@
             }
         }
 
-        loadContacts();
-
-        // Keep the list in sync in real time
-        db.collection('contacts').onSnapshot(() => {
+        if (db) {
             loadContacts();
-        });
+
+            // Keep the list in sync in real time
+            db.collection('contacts').onSnapshot(() => {
+                loadContacts();
+            });
+        }
     </script>
 </body>
 </html>
