@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glen Eden Golf Club - Simple CRM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #4a7c59 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e4620 0%, #2d5a27 50%, #3d6b42 100%);
+            color: white;
+            padding: 35px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.4em;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+            font-weight: 700;
+        }
+
+        .header p {
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .crm-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .contact-form {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-title {
+            color: #2d5a27;
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2d5a27;
+            font-size: 1em;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2d5a27;
+            box-shadow: 0 0 0 4px rgba(45, 90, 39, 0.15);
+        }
+
+        textarea#notes {
+            resize: vertical;
+            min-height: 160px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .save-btn, .cancel-btn {
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            flex: 2;
+            box-shadow: 0 6px 20px rgba(45, 90, 39, 0.3);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(45, 90, 39, 0.4);
+        }
+
+        .save-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .cancel-btn {
+            background: #e9ecef;
+            color: #555;
+            flex: 1;
+            display: none;
+        }
+
+        .cancel-btn:hover {
+            background: #dee2e6;
+        }
+
+        .contacts-panel {
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #2d5a27 0%, #4a7c59 100%);
+            color: white;
+            padding: 20px;
+            font-weight: 700;
+            font-size: 1.2em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            max-width: 260px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+        }
+
+        .contacts-list {
+            max-height: 640px;
+            overflow-y: auto;
+        }
+
+        .contact-card {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .contact-card:hover {
+            background: #f8f9fa;
+        }
+
+        .contact-card:last-child {
+            border-bottom: none;
+        }
+
+        .contact-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .contact-name {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #1e4620;
+        }
+
+        .contact-detail-row {
+            margin-top: 6px;
+            font-size: 0.95em;
+            color: #444;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .contact-detail-row .icon {
+            width: 18px;
+            text-align: center;
+        }
+
+        .contact-notes-preview {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            background: #f8f9fa;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 3px solid #4a7c59;
+            white-space: pre-wrap;
+            max-height: 60px;
+            overflow: hidden;
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.4);
+        }
+
+        .no-contacts, .loading {
+            padding: 40px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            font-size: 1.05em;
+        }
+
+        @media (max-width: 800px) {
+            .crm-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-form {
+                position: static;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📇 Glen Eden Golf Club - CRM</h1>
+            <p>Contacts, phone numbers &amp; notes</p>
+        </div>
+
+        <div class="main-content">
+            <div class="crm-layout">
+                <div class="contact-form">
+                    <h3 class="form-title" id="formTitle">Add Contact</h3>
+                    <div class="form-group">
+                        <label for="contactName">👤 Name</label>
+                        <input type="text" id="contactName" placeholder="Full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">✉️ Email</label>
+                        <input type="email" id="contactEmail" placeholder="name@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactPhone">📞 Phone Number</label>
+                        <input type="tel" id="contactPhone" placeholder="(555) 555-5555">
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">📝 Notes</label>
+                        <textarea id="notes" placeholder="Add any notes about this contact..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="save-btn" id="saveButton" onclick="saveContact()">💾 Save Contact</button>
+                        <button class="cancel-btn" id="cancelButton" onclick="cancelEdit()">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="contacts-panel">
+                    <div class="panel-header">
+                        <span>Contacts (<span id="contactCount">0</span>)</span>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search name, email, phone..." oninput="renderContacts()">
+                    </div>
+                    <div class="contacts-list" id="contactsList">
+                        <div class="loading">Loading contacts...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration (same project as the tee time booking app)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCOdoy4uOfA0W-JDCLcykr4ylw3evEA04o",
+            authDomain: "glen-eden-golf-club-tee-times.firebaseapp.com",
+            projectId: "glen-eden-golf-club-tee-times",
+            storageBucket: "glen-eden-golf-club-tee-times.appspot.com",
+            messagingSenderId: "1067793983164",
+            appId: "1:1067793983164:web:34cdb5b860c3e8b47512b9"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        let contacts = [];
+        let editingId = null;
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str || '';
+            return div.innerHTML;
+        }
+
+        async function loadContacts() {
+            try {
+                const snapshot = await db.collection('contacts').orderBy('name').get();
+                contacts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderContacts();
+            } catch (error) {
+                console.error('Error loading contacts:', error);
+                document.getElementById('contactsList').innerHTML =
+                    '<div class="no-contacts">Error loading contacts. Please refresh the page.</div>';
+            }
+        }
+
+        function renderContacts() {
+            const listEl = document.getElementById('contactsList');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            let filtered = contacts;
+            if (query) {
+                filtered = contacts.filter(c =>
+                    (c.name || '').toLowerCase().includes(query) ||
+                    (c.email || '').toLowerCase().includes(query) ||
+                    (c.phone || '').toLowerCase().includes(query) ||
+                    (c.notes || '').toLowerCase().includes(query)
+                );
+            }
+
+            document.getElementById('contactCount').textContent = contacts.length;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="no-contacts">${contacts.length === 0 ? 'No contacts yet. Add your first contact!' : 'No contacts match your search.'}</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(c => `
+                <div class="contact-card" onclick="editContact('${c.id}')">
+                    <div class="contact-top">
+                        <div class="contact-name">${escapeHtml(c.name)}</div>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteContact('${c.id}')">❌ Delete</button>
+                    </div>
+                    ${c.email ? `<div class="contact-detail-row"><span class="icon">✉️</span><span>${escapeHtml(c.email)}</span></div>` : ''}
+                    ${c.phone ? `<div class="contact-detail-row"><span class="icon">📞</span><span>${escapeHtml(c.phone)}</span></div>` : ''}
+                    ${c.notes ? `<div class="contact-notes-preview">${escapeHtml(c.notes)}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function editContact(id) {
+            const contact = contacts.find(c => c.id === id);
+            if (!contact) return;
+
+            editingId = id;
+            document.getElementById('contactName').value = contact.name || '';
+            document.getElementById('contactEmail').value = contact.email || '';
+            document.getElementById('contactPhone').value = contact.phone || '';
+            document.getElementById('notes').value = contact.notes || '';
+            document.getElementById('formTitle').textContent = 'Edit Contact';
+            document.getElementById('saveButton').textContent = '💾 Update Contact';
+            document.getElementById('cancelButton').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('contactName').value = '';
+            document.getElementById('contactEmail').value = '';
+            document.getElementById('contactPhone').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('formTitle').textContent = 'Add Contact';
+            document.getElementById('saveButton').textContent = '💾 Save Contact';
+            document.getElementById('cancelButton').style.display = 'none';
+        }
+
+        async function saveContact() {
+            const name = document.getElementById('contactName').value.trim();
+            const email = document.getElementById('contactEmail').value.trim();
+            const phone = document.getElementById('contactPhone').value.trim();
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!name) {
+                alert('Please enter a name for this contact.');
+                return;
+            }
+
+            const saveButton = document.getElementById('saveButton');
+            saveButton.disabled = true;
+            saveButton.textContent = 'Saving...';
+
+            try {
+                const data = { name, email, phone, notes, updatedAt: new Date().toISOString() };
+
+                if (editingId) {
+                    await db.collection('contacts').doc(editingId).update(data);
+                } else {
+                    data.createdAt = data.updatedAt;
+                    await db.collection('contacts').add(data);
+                }
+
+                cancelEdit();
+                await loadContacts();
+            } catch (error) {
+                console.error('Error saving contact:', error);
+                alert('Error saving contact. Please try again.');
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = editingId ? '💾 Update Contact' : '💾 Save Contact';
+            }
+        }
+
+        async function deleteContact(id) {
+            const contact = contacts.find(c => c.id === id);
+            if (!contact) return;
+
+            if (confirm(`Delete contact "${contact.name}"? This cannot be undone.`)) {
+                try {
+                    await db.collection('contacts').doc(id).delete();
+                    if (editingId === id) cancelEdit();
+                    await loadContacts();
+                } catch (error) {
+                    console.error('Error deleting contact:', error);
+                    alert('Error deleting contact. Please try again.');
+                }
+            }
+        }
+
+        loadContacts();
+
+        // Keep the list in sync in real time
+        db.collection('contacts').onSnapshot(() => {
+            loadContacts();
+        });
+    </script>
+</body>
+</html>
